@@ -1,0 +1,44 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.tox/
+.python-version
+*.so
+pip-wheel-metadata/
+
+# ---- Editors / OS ----
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.spyderproject
+.spyproject
+
+# ---- SealMPCOps runtime state ----
+# The coordinator writes its state to ~/.sealops/ by default. Never tracked.
+# (If someone sets SEALOPS_HOME=./somewhere, also defensively ignore here.)
+.sealops/
+~/.sealops/
+
+# ---- Test / lint outputs ----
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# ---- Misc ----
+*.log
+.env
+.env.local
+.envrc

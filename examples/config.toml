@@ -1,0 +1,96 @@
+# Example SealMPCOps coordinator configuration.
+#
+# When you run `sealops config init`, a similar (commented) file is written
+# to ~/.sealops/config.toml. This file is the durable record of:
+#
+#   1. Remote member nodes (operators on machines other than yours)
+#   2. Aggregator endpoints bound to committees
+#   3. Seal SDK test settings (key servers, test app package id, etc.)
+#
+# Spawned local members (via `spawn-members`) live in state.json, not here.
+# That's intentional — they're ephemeral; this file is checked-in or
+# shared with operators.
+
+
+# ─── Coordinator ──────────────────────────────────────────────────────────
+[coordinator]
+state_dir = "~/.sealops"
+default_sui_fullnode_url = "http://127.0.0.1:9000"
+default_network = "localnet"                       # localnet | devnet | testnet | mainnet
+seal_repo_path = "~/.sealops/seal-repo"            # MystenLabs/seal clone
+
+
+# ─── Remote member nodes ──────────────────────────────────────────────────
+# Each operator runs `python -m sealops member` on their own host:
+#
+#   python -m sealops member \
+#       --port 9100 --name mysten-prod \
+#       --addr 0x<their_sui_address> \
+#       --state-dir /var/lib/sealops/member \
+#       --coord-key ck_<32-byte-token> \
+#       --api-key   ak_<32-byte-token> \
+#       --sui-fullnode-url http://localhost:9000 \
+#       --sui-config-dir /var/lib/sealops/member-wallet \
+#       --sui-active-address 0x<their_sui_address> \
+#       --bind 0.0.0.0
+#
+# The --sui-config-dir + --sui-active-address args tell the daemon which wallet
+# to use when it signs its own register / propose transactions. The
+# coordinator NEVER has access to the operator's private key.
+#
+# The operator shares (name, url, address, coord_key, api_key, sui_fullnode_url)
+# with the coordinator over a trusted side channel (signed message, secure email).
+# The coordinator adds the entry here either by hand or via:
+#
+#   sealops config add-member mysten-prod --url https://keysrv.mysten.io \
+#       --address 0x... --coord-key ck_... --api-key ak_... \
+#       --sui-fullnode-url https://fullnode.mainnet.sui.io:443
+#
+# After all members are configured, `create-committee --members a,b,c` resolves
+# them by name and orchestrates DKG + on-chain register/propose.
+
+# [[members]]
+# name = "mysten-prod"
+# url = "https://keysrv.mysten.io"
+# address = "0x1111111111111111111111111111111111111111111111111111111111111111"
+# region = "us-west"
+# description = "Mysten Labs production key server"
+# coord_key = "ck_REDACTED"
+# api_key   = "ak_REDACTED"
+# sui_fullnode_url = "https://fullnode.mainnet.sui.io:443"
+#
+# # NOTE: the operator's daemon signs register/propose with its own wallet,
+# # NOT the coordinator's. The two fields below are informational — they're
+# # actually configured on the member's *host* via:
+# #   python -m sealops member ... \
+# #       --sui-config-dir /var/lib/sealops/member-wallet \
+# #       --sui-active-address 0x1111...
+# sui_config_dir     = "/var/lib/sealops/member-wallet"
+# sui_active_address = "0x1111111111111111111111111111111111111111111111111111111111111111"
+
+# [[members]]
+# name = "bware-prod"
+# url = "https://keysrv.bware.io"
+# address = "0x2222222222222222222222222222222222222222222222222222222222222222"
+# region = "eu-central"
+# coord_key = "ck_REDACTED"
+# api_key   = "ak_REDACTED"
+# sui_fullnode_url = "https://fullnode.mainnet.sui.io:443"
+
+
+# ─── Aggregators ──────────────────────────────────────────────────────────
+# Populated by `aggregator deploy` for locally-spawned aggregators.
+# For an aggregator running on a remote host, add manually:
+#
+# [[aggregators]]
+# name = "demo-agg-1"
+# url = "https://agg.example.io"             # public URL of the aggregator
+# committee_id = "cmt-xxxxxxxxxx"             # the SealMPCOps committee id
+
+
+# ─── test-local target ───────────────────────────────────────────────────
+# `sealops test-local` hits an aggregator's /v1/fetch_key directly over plain
+# HTTP. Both fields are set automatically by `aggregator deploy --use-for-test`.
+[seal_test]
+aggregator_url = ""
+committee_id   = ""

@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sealmpcops"
+version = "0.3.0"
+description = "SealMPCOps -- REPL coordinator for Seal MPC committees on Sui"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Apache-2.0" }
+authors = [{ name = "SealMPCOps" }]
+keywords = ["seal", "mpc", "dkg", "sui", "threshold-cryptography", "key-server"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest >= 7.0",
+    "ruff >= 0.1.0",
+]
+
+[project.scripts]
+sealmpcops = "sealops.cli:main"
+
+[project.urls]
+Repository = "https://github.com/abhinavg6/seal-mpc-ops"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["sealops*"]
+
+[tool.setuptools.package-data]
+sealops = []
